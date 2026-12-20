@@ -1,0 +1,10 @@
+{
+  "holder": "A. Example",
+  "iban": "DE89370400440532013000",
+  "status": "active",
+  "balance": {
+    "available": 8420.55,
+    "currency": "EUR"
+  },
+  "opened": "2019-04-11"
+}

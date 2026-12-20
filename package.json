@@ -1,0 +1,23 @@
+{
+  "name": "request-doctor",
+  "version": "1.0.0",
+  "description": "Check a Primus zkTLS attestation request before you spend an attestation: simulate what gets revealed, catch silent mistakes, score the privacy.",
+  "type": "module",
+  "exports": {
+    ".": "./public/lib/doctor.js",
+    "./jsonpath": "./public/lib/jsonpath.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "request-doctor": "bin/request-doctor.js"
+  },
+  "files": ["bin", "public", "examples", "README.md", "LICENSE"],
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "check": "node bin/request-doctor.js check"
+  },
+  "keywords": ["zktls", "primus", "attestation", "linter", "privacy", "jsonpath"],
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}

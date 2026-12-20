@@ -1,0 +1,25 @@
+{
+  "request": {
+    "url": "https://api.github.com/users/octocat",
+    "method": "GET",
+    "header": {
+      "User-Agent": "request-doctor"
+    },
+    "body": ""
+  },
+  "responseResolves": [
+    {
+      "keyName": "login",
+      "parseType": "json",
+      "parsePath": "$.login"
+    },
+    {
+      "keyName": "followers",
+      "parseType": "json",
+      "parsePath": "$.followers"
+    }
+  ],
+  "attMode": {
+    "algorithmType": "proxytls"
+  }
+}

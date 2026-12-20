@@ -1,0 +1,43 @@
+{
+  "request": {
+    "url": "https://api.examplebank.com/v1/accounts/primary",
+    "method": "GET",
+    "header": {
+      "Authorization": "Bearer <token>"
+    },
+    "body": ""
+  },
+  "responseResolves": [
+    {
+      "keyName": "balance",
+      "parseType": "json",
+      "parsePath": "$.balance.available"
+    },
+    {
+      "keyName": "iban",
+      "parseType": "json",
+      "parsePath": "$.iban"
+    },
+    {
+      "keyName": "currency",
+      "parseType": "json",
+      "parsePath": "$.balance.currency"
+    }
+  ],
+  "attConditions": [
+    [
+      {
+        "field": "balance",
+        "op": ">=",
+        "value": "5000"
+      },
+      {
+        "field": "iban",
+        "op": "SHA256"
+      }
+    ]
+  ],
+  "attMode": {
+    "algorithmType": "proxytls"
+  }
+}

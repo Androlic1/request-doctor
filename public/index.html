@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request Doctor · check a Primus request before you spend an attestation</title>
+  <meta name="description" content="Paste a Primus zkTLS request and a sample response. See exactly what gets revealed, catch silent mistakes and score the privacy. Runs entirely in your browser.">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#editor">Skip to the editor</a>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Request Doctor home">
+      <img src="logo.svg" width="40" height="40" alt="">
+      <span><strong>Request Doctor</strong><small>for Primus zkTLS requests</small></span>
+    </a>
+    <svg class="ecg" id="ecg" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+      <path class="ecg-line" d="M0 30 H70 L82 30 L90 12 L100 52 L110 6 L120 30 H170 L180 30 L188 22 L196 30 H400"/>
+    </svg>
+    <nav class="links">
+      <button class="btn ghost" id="btn-share" type="button">Copy share link</button>
+      <a class="btn ghost" href="https://github.com/Androlic1/request-doctor" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="kicker">Pre-flight check for zkTLS</p>
+      <h1>See what your attestation will <em>really</em> reveal, before you run it.</h1>
+      <p class="lede">Paste the request you pass to the Primus SDK and a sample of the API response. Request Doctor simulates every resolve and condition, shows which parts of the response leave the user’s device, and flags the mistakes the SDK accepts without a warning.</p>
+      <p class="trust"><span class="dot"></span> Runs 100% in your browser. Nothing you paste is uploaded or stored.</p>
+    </section>
+
+    <div class="grid">
+      <section class="panel" id="editor" aria-labelledby="h-input">
+        <div class="panel-head">
+          <h2 id="h-input"><span class="num">1</span> Patient</h2>
+          <span class="state" id="input-state" role="status"></span>
+        </div>
+
+        <div class="chips" id="chips" role="group" aria-label="Starter requests"></div>
+
+        <label class="field-label" for="request">Request <small>SDK <code>{ request, responseResolves, attConditions }</code> or a finished attestation</small></label>
+        <textarea id="request" spellcheck="false" autocomplete="off" autocapitalize="off" rows="16" aria-describedby="input-state"></textarea>
+
+        <div class="row-label">
+          <label class="field-label" for="response">Sample response <small>the JSON body the API returns</small></label>
+          <span class="spacer"></span>
+          <button class="link" id="btn-fetch" type="button">Fetch live from URL</button>
+        </div>
+        <textarea id="response" spellcheck="false" autocomplete="off" autocapitalize="off" rows="11"></textarea>
+        <p class="hint" id="fetch-note" role="status"></p>
+
+        <div class="actions">
+          <button class="btn primary" id="btn-run" type="button">Run checkup <kbd>Ctrl ⏎</kbd></button>
+          <button class="btn" id="btn-attest" type="button">Audit a real attestation</button>
+          <button class="btn ghost" id="btn-clear" type="button">Clear</button>
+        </div>
+      </section>
+
+      <section class="panel result" id="result" aria-labelledby="h-result" aria-live="polite">
+        <div class="panel-head">
+          <h2 id="h-result"><span class="num">2</span> Diagnosis</h2>
+          <span class="verdict" id="verdict"></span>
+        </div>
+
+        <div class="gauges">
+          <figure class="gauge" id="g-ready">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42"/></svg>
+            <figcaption><b id="g-ready-n">–</b><span id="g-ready-g"></span><small>Readiness</small></figcaption>
+          </figure>
+          <figure class="gauge" id="g-priv">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42"/></svg>
+            <figcaption><b id="g-priv-n">–</b><span id="g-priv-g"></span><small>Privacy</small></figcaption>
+          </figure>
+          <div class="counts">
+            <div class="count err"><b id="c-err">0</b><span>errors</span></div>
+            <div class="count warn"><b id="c-warn">0</b><span>warnings</span></div>
+            <div class="count info"><b id="c-info">0</b><span>notes</span></div>
+            <p class="expo" id="expo"></p>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Result sections">
+          <button class="tab on" role="tab" id="t-findings" aria-selected="true" aria-controls="p-findings" type="button">Findings</button>
+          <button class="tab" role="tab" id="t-sim" aria-selected="false" aria-controls="p-sim" type="button">Simulation</button>
+          <button class="tab" role="tab" id="t-view" aria-selected="false" aria-controls="p-view" type="button">Redaction view</button>
+          <button class="tab" role="tab" id="t-code" aria-selected="false" aria-controls="p-code" type="button">Code</button>
+        </div>
+
+        <div class="pane on" id="p-findings" role="tabpanel" aria-labelledby="t-findings"><ul class="findings" id="findings"></ul></div>
+        <div class="pane" id="p-sim" role="tabpanel" aria-labelledby="t-sim" hidden>
+          <div class="group-pick" id="group-pick" hidden><label for="group">Request</label><select id="group"></select></div>
+          <div class="scroll"><table class="sim" id="sim"><thead><tr><th>Resolve</th><th>JSONPath</th><th>Matches</th><th>Result</th><th>Leaves the device as</th></tr></thead><tbody></tbody></table></div>
+          <h3>The verifier would read</h3>
+          <pre class="code" id="data-view"></pre>
+          <h3>Compiled conditions <small>exactly what the SDK sends to the attestor</small></h3>
+          <pre class="code" id="compiled-view"></pre>
+        </div>
+        <div class="pane" id="p-view" role="tabpanel" aria-labelledby="t-view" hidden>
+          <ul class="legend">
+            <li><i class="sw rev"></i>Revealed in clear text</li>
+            <li><i class="sw claim"></i>Only a yes/no claim</li>
+            <li><i class="sw hash"></i>Only a hash</li>
+            <li><i class="sw hid"></i>Stays private</li>
+          </ul>
+          <pre class="redact" id="redact"></pre>
+          <p class="hint" id="redact-note"></p>
+        </div>
+        <div class="pane" id="p-code" role="tabpanel" aria-labelledby="t-code" hidden>
+          <div class="code-head"><h3>Primus SDK (Node.js)</h3><button class="link" data-copy="snippet" type="button">Copy</button></div>
+          <pre class="code" id="snippet"></pre>
+          <div class="code-head"><h3>Checklist for the verifying party</h3><button class="link" data-copy="checklist" type="button">Copy</button></div>
+          <pre class="code" id="checklist"></pre>
+          <div class="code-head"><h3>Report</h3><span><button class="link" data-copy="report" type="button">Copy JSON</button></span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="why">
+      <h2>What it catches</h2>
+      <div class="cards">
+        <article><h3>Silently ignored conditions</h3><p>The SDK matches a condition to a resolve by <code>keyName</code>. Use a path, or forget the outer array, and the condition is dropped with no error. The value is then <b>revealed</b> in plain text.</p></article>
+        <article><h3>Secrets in the URL</h3><p>The request URL is part of the signed attestation. A token in the query string is visible to every verifier. Headers are not part of it.</p></article>
+        <article><h3>Paths that match nothing</h3><p>Test every JSONPath against a real response, with number text exactly as the server wrote it, before spending an attestation.</p></article>
+        <article><h3>Over-sharing</h3><p>Revealing an exact balance when “above 5,000” is enough. The doctor suggests range, equality and hash conditions and scores the exposure.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Request Doctor · MIT licensed · not affiliated with Primus Labs. The simulator follows the public <code>@primuslabs/zktls-core-sdk</code> request format; the attestor remains the source of truth.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

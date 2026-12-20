@@ -1,0 +1,15 @@
+{
+  "email": "a.example@mail.com",
+  "account": {
+    "balance": 2500.5,
+    "items": [
+      {
+        "amount": 10
+      },
+      {
+        "amount": 25
+      }
+    ],
+    "owner": "A. Example"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "request": {
+    "url": "http://api.examplebank.com/v1/me?api_key=sk_live_9f8a7d6c5b4a3e2d1c0b",
+    "method": "GET",
+    "header": {
+      "Authorization": "Bearer abc.def.ghi"
+    },
+    "body": ""
+  },
+  "responseResolves": [
+    {
+      "keyName": "email",
+      "parseType": "json",
+      "parsePath": "$.data.email"
+    },
+    {
+      "keyName": "balance",
+      "parseType": "json",
+      "parsePath": "$.account.balance"
+    },
+    {
+      "keyName": "balance",
+      "parseType": "json",
+      "parsePath": "$.account.items[*].amount"
+    },
+    {
+      "keyName": "owner",
+      "parseType": "json",
+      "parsePath": "$.account"
+    }
+  ],
+  "attConditions": [
+    {
+      "field": "$.account.balance",
+      "op": ">=",
+      "value": 1000
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": 1296269,
+  "name": "Hello-World",
+  "full_name": "octocat/Hello-World",
+  "private": false,
+  "owner": {
+    "login": "octocat",
+    "id": 583231
+  },
+  "description": "My first repository on GitHub!",
+  "fork": false,
+  "stargazers_count": 2943,
+  "watchers_count": 2943,
+  "forks_count": 3412,
+  "open_issues_count": 412,
+  "default_branch": "master"
+}
