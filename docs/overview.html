@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Request Doctor overview</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 10.5pt/1.55 'Segoe UI', system-ui, sans-serif; color: #17302c; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; padding: 18mm 17mm; page-break-after: always; position: relative; overflow: hidden; background: linear-gradient(180deg, #f3f9f7, #fff 40%); }
+.page:last-child { page-break-after: auto; }
+h1, h2, h3 { font-family: Georgia, 'Palatino Linotype', serif; margin: 0; color: #0d2b27; }
+h1 { font-size: 34pt; line-height: 1.08; } h2 { font-size: 20pt; margin-bottom: 8mm; } h3 { font-size: 12.5pt; margin: 5mm 0 1.5mm; }
+.brand { display: flex; align-items: center; gap: 4mm; margin-bottom: 20mm; } .brand img { width: 16mm; } .brand b { font: 700 17pt Georgia, serif; } .brand span { display: block; color: #5c7a75; font-size: 9pt; }
+.eyebrow { color: #0b8a78; font-weight: 700; letter-spacing: .18em; font-size: 8.5pt; text-transform: uppercase; margin-bottom: 4mm; }
+em { color: #0b8a78; background: #cdf1e9; padding: 0 2mm; font-style: italic; }
+.lead { font-size: 13pt; color: #3d5c57; max-width: 150mm; margin: 8mm 0; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 10mm; }
+.card { border: 1px solid #cfe3de; border-radius: 4mm; padding: 5mm; background: #fff; }
+.card b { font-family: Georgia, serif; font-size: 22pt; color: #0b8a78; display: block; }
+.card p { margin: 1mm 0 0; color: #4a6a65; font-size: 9.5pt; }
+.shot { border: 1px solid #cfe3de; border-radius: 3mm; overflow: hidden; box-shadow: 0 3mm 8mm -4mm rgba(13,43,39,.25); margin: 4mm 0; }
+.shot img { display: block; width: 100%; }
+.crop { max-height: 150mm; } .crop img { object-fit: cover; object-position: top; max-height: 150mm; }
+ul { padding-left: 5mm; margin: 2mm 0; } li { margin: 1.2mm 0; }
+code { font: 9pt Consolas, monospace; background: #e3f3ef; padding: .3mm 1.4mm; border-radius: 1mm; }
+pre { font: 8.8pt/1.5 Consolas, monospace; background: #0f2a26; color: #d9f3ec; padding: 4mm; border-radius: 3mm; white-space: pre-wrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
+.foot { position: absolute; left: 17mm; right: 17mm; bottom: 10mm; display: flex; justify-content: space-between; color: #6f8b86; font-size: 8.5pt; border-top: 1px solid #d5e7e2; padding-top: 3mm; }
+a { color: #0b8a78; }
+</style></head><body>
+
+<section class="page">
+  <div class="brand"><img src="img/logo.svg" alt=""><div><b>Request Doctor</b><span>for Primus zkTLS requests</span></div></div>
+  <p class="eyebrow">Pre-flight check</p>
+  <h1>See what your attestation will <em>really</em> reveal, before you run it.</h1>
+  <p class="lead">A Primus attestation is only as private and as correct as the request behind it. Some mistakes are accepted by the SDK without any warning. Request Doctor simulates the request on a sample response and tells you what leaves the device, what is ignored, and what will fail.</p>
+  <div class="grid3">
+    <div class="card"><b>38</b><p>rules across request, resolves, conditions, samples and privacy</p></div>
+    <div class="card"><b>101</b><p>tests, including a comparison with the official SDK compile step</p></div>
+    <div class="card"><b>0</b><p>dependencies. Browser app and CLI share the same engine</p></div>
+  </div>
+  <h3>Silent mistakes it catches</h3>
+  <ul>
+    <li>A condition whose <code>field</code> is a JSONPath instead of a <code>keyName</code> is dropped, and the value you meant to hide is revealed in clear text.</li>
+    <li><code>attConditions</code> given as a flat list instead of a list of lists is ignored completely.</li>
+    <li>Paths that match nothing, many things, or a whole object.</li>
+    <li>Range checks on values that are not numbers, or numbers above 2<sup>53</sup>.</li>
+    <li>Credentials in URLs, personal data revealed where a range or hash would do.</li>
+  </ul>
+  <div class="foot"><span>Live: request-doctor.vercel.app</span><span>1 / 4</span></div>
+</section>
+
+<section class="page">
+  <h2>A checkup in one screen</h2>
+  <p>Two scores (readiness and privacy), counts, and every finding with a plain fix. This is the built-in broken example: a leaked token, a wrong path and an ignored condition.</p>
+  <div class="shot crop"><img src="img/leaky.png" alt="Findings for a broken request"></div>
+  <div class="foot"><span>Findings tab</span><span>2 / 4</span></div>
+</section>
+
+<section class="page">
+  <h2>Know exactly what leaves the device</h2>
+  <div class="two">
+    <div>
+      <h3>Redaction view</h3>
+      <p>Your sample response with each value marked: clear text, yes/no claim, hash only, or private. Hidden values are blurred so you can see the shape of what stays private.</p>
+      <div class="shot"><img src="img/redaction.png" alt="Redaction view"></div>
+    </div>
+    <div>
+      <h3>Simulation</h3>
+      <p>Every resolve and condition evaluated: number of matches, disclosure type, and the exact <code>data</code> string the attestation will contain.</p>
+      <div class="shot"><img src="img/simulation.png" alt="Simulation"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Redaction and simulation</span><span>3 / 4</span></div>
+</section>
+
+<section class="page">
+  <h2>In your terminal and in CI</h2>
+<pre>request-doctor check request.json --response sample.json
+request-doctor check request.json --fail-on warn --json
+request-doctor snippet request.json      # SDK code, secrets from env
+request-doctor checklist request.json    # what the verifier must check
+request-doctor init github-user          # start from a template</pre>
+  <p>Exit code 0 healthy, 1 findings at or above <code>--fail-on</code>, 2 usage or I/O error. Use it as a gate for requests stored in a repository.</p>
+  <h3>Also included</h3>
+  <ul>
+    <li>Audit of a finished attestation: extra or hidden keys, missing conditions, age, attestor.</li>
+    <li>Share a case as a link. The sample never leaves the browser.</li>
+    <li>Fetch a live public API response (when the API allows cross-origin reads).</li>
+    <li>Strict content security policy, no third-party requests, no analytics.</li>
+  </ul>
+  <h3>Verified</h3>
+  <ul>
+    <li>Parser fuzzed against <code>JSON.parse</code>; JSONPath property-tested on random documents.</li>
+    <li>The simulator reproduces the exact <code>data</code> string of a real Primus attestation.</li>
+    <li>Compiled conditions match the official SDK on generated configurations.</li>
+    <li>Every rule has a test that triggers it. Healthy templates give no errors or warnings.</li>
+  </ul>
+  <h3>Links</h3>
+  <p>Live: <a href="https://request-doctor.vercel.app">request-doctor.vercel.app</a><br>Code: <a href="https://github.com/Androlic1/request-doctor">github.com/Androlic1/request-doctor</a> (MIT)</p>
+  <div class="foot"><span>Request Doctor</span><span>4 / 4</span></div>
+</section>
+</body></html>
