@@ -3,6 +3,7 @@
 import { parseJson, JsonError, stringifyJson, isObject, toPlain } from './json.js';
 import { simulateGroup, disclosureOf, conditionFor, KNOWN_OPS } from './simulate.js';
 import { leafName } from './jsonpath.js';
+import { looksLikeSdkCode, parseSdkCode, SdkCodeError } from './sdkcode.js';
 import { lint, RULES } from './lint.js';
 import { generateSnippet, generateChecklist } from './snippets.js';
 
@@ -16,8 +17,16 @@ export function readInput(text) {
   try {
     return { value: toPlain(parseJson(String(text))) };
   } catch (e) {
-    if (e instanceof JsonError) return { error: `Input is not valid JSON: ${e.message} (at character ${e.pos})` };
-    throw e;
+    if (!(e instanceof JsonError)) throw e;
+    if (looksLikeSdkCode(String(text))) {
+      try {
+        return { value: parseSdkCode(String(text)), fromCode: true };
+      } catch (c) {
+        if (c instanceof SdkCodeError) return { error: `Could not read the SDK code: ${c.message} (at character ${c.pos})` };
+        throw c;
+      }
+    }
+    return { error: `Input is not valid JSON: ${e.message} (at character ${e.pos})` };
   }
 }
 
@@ -150,6 +159,7 @@ export function diagnose(input, samples = null) {
   const exposure = leaves ? Math.round((privacy.revealed / leaves) * 1000) / 10 : null;
   const result = {
     ok: counts.error === 0,
+    source: parsed.fromCode ? 'sdk-code' : 'json',
     kind: model.kind,
     attMode: model.attMode,
     findings,

@@ -125,7 +125,7 @@ function renderRedaction(report) {
 function render(report) {
   last = report;
   const ok = report.fatal ? false : report.counts.error === 0;
-  els.inputState.textContent = report.fatal ? report.fatal : report.kind === 'attestation' ? 'Finished attestation · audit mode' : 'Valid JSON';
+  els.inputState.textContent = report.fatal ? report.fatal : report.kind === 'attestation' ? 'Finished attestation · audit mode' : report.source === 'sdk-code' ? 'Read from SDK code' : 'Valid JSON';
   els.inputState.className = 'state ' + (report.fatal ? 'bad' : 'ok');
   if (report.fatal) {
     els.verdict.textContent = 'Cannot read input';
