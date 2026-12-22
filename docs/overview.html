@@ -34,7 +34,7 @@ a { color: #0b8a78; }
   <p class="lead">A Primus attestation is only as private and as correct as the request behind it. Some mistakes are accepted by the SDK without any warning. Request Doctor simulates the request on a sample response and tells you what leaves the device, what is ignored, and what will fail.</p>
   <div class="grid3">
     <div class="card"><b>38</b><p>rules across request, resolves, conditions, samples and privacy</p></div>
-    <div class="card"><b>101</b><p>tests, including a comparison with the official SDK compile step</p></div>
+    <div class="card"><b>128</b><p>tests, mutation testing and a comparison with the official SDK compile step</p></div>
     <div class="card"><b>0</b><p>dependencies. Browser app and CLI share the same engine</p></div>
   </div>
   <h3>Silent mistakes it catches</h3>
@@ -45,6 +45,8 @@ a { color: #0b8a78; }
     <li>Range checks on values that are not numbers, or numbers above 2<sup>53</sup>.</li>
     <li>Credentials in URLs, personal data revealed where a range or hash would do.</li>
   </ul>
+  <h3>Paste your own code</h3>
+  <p>Paste the SDK code you already have (the part with <code>generateRequestParams</code>) and it is read safely, without running anything. Variables, comments and environment values are understood.</p>
   <div class="foot"><span>Live: request-doctor.vercel.app</span><span>1 / 4</span></div>
 </section>
 
